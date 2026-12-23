@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cornerstone Zombies • Bloodline 42</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at 70% 12%,#461611,transparent 54%),#0b0c10;color:#eee6d5;font:14px monospace}main{width:min(84vw,590px)}h1{font:900 clamp(32px,8vw,78px)/.94 Impact,Arial,sans-serif;letter-spacing:-.04em;margin:20px 0}b{color:#ee4d32}progress{width:100%;accent-color:#ea492f;height:9px}small{letter-spacing:.2em}button{background:#a52817;color:white;padding:12px 22px;border:none;cursor:pointer}</style>
+<main><small>MACOMB &nbsp; / &nbsp; BLOODLINE 42</small><h1>CORNERSTONE<br><b>ZOMBIES</b></h1><progress id=p value=0 max=74702855></progress><p id=status42 role=status>Connecting to Ascot Drive…</p><button hidden onclick="location.reload()">Retry</button></main>
+<script>
+(async()=>{
+const bar=document.querySelector('progress'),label=document.querySelector('p'),parts=['bloodline-42-00.bin', 'bloodline-42-01.bin', 'bloodline-42-02.bin', 'bloodline-42-03.bin', 'bloodline-42-04.bin']
+try{
+const buffers=[]
+for(const name of parts){
+ const res=await fetch(name)
+ if(!res.ok)throw Error('Download interrupted ('+res.status+')')
+ const reader=res.body.getReader()
+ while(true){
+  const {value,done}=await reader.read()
+  if(done)break
+  buffers.push(value);bar.value+=value.length
+  label.textContent='Loading neighborhood  /  '+Math.floor(bar.position*100)+'%'
+ }
+}
+label.textContent='Unpacking the neighborhood…'
+const stream=new Blob(buffers).stream().pipeThrough(new DecompressionStream('gzip'))
+const game=await new Response(stream).text()
+document.open();document.write(game);document.close()
+}catch(err){label.textContent='Could not load the game. '+err.message;document.querySelector('button').hidden=false}
+})()
+</script></html>
